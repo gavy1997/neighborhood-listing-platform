@@ -50,7 +50,8 @@ sequenceDiagram
 1. **Identify last working version:** Check `git tag -l` (for example, `v0.5.1` or your prior verified release tag) and note the previous Vapi assistant version/snapshot ID.
 2. **Revert application deployment:**
 ```bash
-git checkout <last-working-tag>
-# Or revert the Lab 12 merge commit on a hotfix branch and redeploy to Vercel
+    git checkout <last-working-tag>
+    # Or revert the Lab 12 merge commit on a hotfix branch and redeploy to Vercel
+    ```
 3. **Restore Vapi & Twilio routing:** Point the Twilio inbound voice webhook and Vapi assistant/tool server URLs back to the prior verified endpoint/version.
 4. **Verify rollback:** Place 2 smoke-test calls (upfront AI disclosure + known property lookup) and confirm clean, redacted logs under a new `correlationId`.
