@@ -42,3 +42,110 @@
     "event": "assistant.verified_property_response_spoken"
   }
 ]
+## Trace 2 — Nearby Sponsor with Sponsored Disclosure (`corr_sample_002`)
+
+```json
+[
+  {
+    "system": "twilio",
+    "timestamp": "2026-11-29T00:05:00Z",
+    "correlationId": "corr_sample_002",
+    "callSid": "CA_REDACTED",
+    "from": "[REDACTED_PHONE]",
+    "event": "call.inbound_routed_to_vapi"
+  },
+  {
+    "system": "app_tool_api",
+    "timestamp": "2026-11-29T00:05:03Z",
+    "correlationId": "corr_sample_002",
+    "tool": "find_nearby_sponsor",
+    "idempotencyKey": "corr_sample_002:tc_01",
+    "authVerified": true,
+    "dbSourceOfTruth": "sponsors",
+    "eligible": true,
+    "sponsoredDisclosureRequired": true,
+    "latencyMs": 162
+  },
+  {
+    "system": "vapi",
+    "timestamp": "2026-11-29T00:05:04Z",
+    "correlationId": "corr_sample_002",
+    "event": "assistant.sponsor_answer_with_disclosure_spoken"
+  }
+]
+```
+
+## Trace 3 — Tool Timeout & Fallback (`corr_sample_003`)
+
+```json
+[
+  {
+    "system": "app_tool_api",
+    "timestamp": "2026-11-29T00:10:02Z",
+    "correlationId": "corr_sample_003",
+    "tool": "lookup_property",
+    "idempotencyKey": "corr_sample_003:tc_01",
+    "timeoutBudgetMs": 1500,
+    "outcome": "timeout_fallback",
+    "fabricatedData": false
+  },
+  {
+    "system": "vapi",
+    "timestamp": "2026-11-29T00:10:04Z",
+    "correlationId": "corr_sample_003",
+    "event": "assistant.fallback_spoken",
+    "offeredFollowUp": true
+  }
+]
+```
+
+## Trace 4 — Duplicate Webhook / Retry Deduplication (`corr_sample_004`)
+
+```json
+[
+  {
+    "system": "app_tool_api",
+    "timestamp": "2026-11-29T00:15:01Z",
+    "correlationId": "corr_sample_004",
+    "tool": "lookup_property",
+    "idempotencyKey": "corr_sample_004:tc_01",
+    "outcome": "executed_once"
+  },
+  {
+    "system": "app_tool_api",
+    "timestamp": "2026-11-29T00:15:02Z",
+    "correlationId": "corr_sample_004",
+    "tool": "lookup_property",
+    "idempotencyKey": "corr_sample_004:tc_01",
+    "outcome": "duplicate_ignored_cached_response"
+  }
+]
+```
+
+## Trace 5 — Unavailable Human Agent & SMS Consent Check (`corr_sample_005`)
+
+```json
+[
+  {
+    "system": "app_tool_api",
+    "timestamp": "2026-11-29T00:20:03Z",
+    "correlationId": "corr_sample_005",
+    "action": "transfer_check",
+    "approvedDestination": true,
+    "withinOperatingHours": false,
+    "transferAllowed": false,
+    "fallback": "consent_based_followup"
+  },
+  {
+    "system": "app_tool_api",
+    "timestamp": "2026-11-29T00:20:10Z",
+    "correlationId": "corr_sample_005",
+    "action": "sms_summary",
+    "callerConsentGiven": true,
+    "to": "[REDACTED_PHONE]",
+    "body": "[REDACTED_SMS_BODY]",
+    "containsConfidentialData": false,
+    "status": "sent_or_simulated"
+  }
+]
+```
