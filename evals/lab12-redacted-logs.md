@@ -43,8 +43,9 @@
   }
 ]
 ```
-Trace 2 — Nearby Sponsor with Sponsored Disclosure (corr_sample_002)
-JSON
+## Trace 2 — Nearby Sponsor with Sponsored Disclosure (`corr_sample_002`)
+
+```json
 [
   {
     "system": "twilio",
@@ -149,3 +150,4 @@ JSON
   }
 ]
 ```
+
