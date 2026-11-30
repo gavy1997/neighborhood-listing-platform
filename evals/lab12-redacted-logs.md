@@ -42,9 +42,9 @@
     "event": "assistant.verified_property_response_spoken"
   }
 ]
-## Trace 2 — Nearby Sponsor with Sponsored Disclosure (`corr_sample_002`)
-
-```json
+```
+Trace 2 — Nearby Sponsor with Sponsored Disclosure (corr_sample_002)
+JSON
 [
   {
     "system": "twilio",
