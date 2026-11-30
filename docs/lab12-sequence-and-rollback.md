@@ -1,3 +1,7 @@
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Caller
 sequenceDiagram
     autonumber
     actor Caller
