@@ -26,8 +26,7 @@ sequenceDiagram
     opt Explicit Consent Given
         App->>SMS: Send Redacted Summary (corr_xxx)
     end
-```
-sequenceDiagram
+```sequenceDiagram
     autonumber
     actor Caller
     participant Twilio as Twilio (Telephony)
