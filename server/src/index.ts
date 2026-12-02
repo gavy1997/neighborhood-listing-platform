@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { Pool } from 'pg';
+import type { Property } from '../../shared/types';
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -39,7 +40,7 @@ app.get('/api/properties', async (req: Request, res: Response) => {
   }
 
   try {
-const result = await pool.query(query, values);
+    const result = await pool.query(query, values);
     const properties: Property[] = result.rows.map(
       (row: Record<string, unknown>) => ({
         id: String(row.id),
@@ -69,10 +70,11 @@ app.get('/api/sponsors', async (_req: Request, res: Response) => {
   try {
     const result = await pool.query('SELECT * FROM sponsors LIMIT 1');
     if (result.rows.length === 0) {
-      return res.status(404).json({ message: 'No sponsor available' });
+      res.status(404).json({ message: 'No sponsor available' });
+      return;
     }
 
-    const row = result.rows[0];
+    const row = result.rows[0] as Record<string, unknown>;
     res.json({
       id: row.id,
       businessName: row.business_name,
