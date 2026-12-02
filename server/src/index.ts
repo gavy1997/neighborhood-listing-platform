@@ -39,24 +39,26 @@ app.get('/api/properties', async (req: Request, res: Response) => {
   }
 
   try {
-    const result = await pool.query(query, values);
-    const properties = result.rows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      price: row.price,
-      bedrooms: row.bedrooms,
-      bathrooms: parseFloat(row.bathrooms),
-      squareFeet: row.square_feet,
-      imageUrl: row.image_url,
-      imageAlt: row.image_alt,
-      propertyType: row.property_type,
-      address: {
-        street: row.street,
-        city: row.city,
-        state: row.state,
-        zipCode: row.zip_code,
-      },
-    }));
+const result = await pool.query(query, values);
+    const properties: Property[] = result.rows.map(
+      (row: Record<string, unknown>) => ({
+        id: String(row.id),
+        title: String(row.title),
+        price: Number(row.price),
+        bedrooms: Number(row.bedrooms),
+        bathrooms: parseFloat(String(row.bathrooms)),
+        squareFeet: Number(row.square_feet),
+        imageUrl: String(row.image_url),
+        imageAlt: String(row.image_alt),
+        propertyType: String(row.property_type) as Property['propertyType'],
+        address: {
+          street: String(row.street),
+          city: String(row.city),
+          state: String(row.state),
+          zipCode: String(row.zip_code),
+        },
+      })
+    );
     res.json(properties);
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
