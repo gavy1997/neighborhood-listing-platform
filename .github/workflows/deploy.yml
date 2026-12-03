@@ -23,7 +23,6 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Run Type Check and Build
-        
         run: |
           npx tsc --noEmit
           npm run build -- --webpack
@@ -35,5 +34,4 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_XG2zva50QjTH-kY5_DBenQ_RUACvy51
 
       - name: Run Unit Tests
-        
         run: npm test
