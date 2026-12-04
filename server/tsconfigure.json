@@ -11,5 +11,13 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": ["src/**/*", "../shared/types.ts"],
-  "exclude": ["node_modules", "dist", "../client", "../src", "../tests"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "../client",
+    "../client/**/*",
+    "../src",
+    "../src/**/*",
+    "../tests"
+  ]
 }
