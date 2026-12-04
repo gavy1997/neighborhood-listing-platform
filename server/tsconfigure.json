@@ -3,13 +3,13 @@
     "target": "ES2022",
     "module": "CommonJS",
     "moduleResolution": "node",
-    "rootDir": "..",
+    "rootDir": ".",
     "outDir": "./dist",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "../shared/types.ts"],
-  "exclude": ["node_modules", "dist", "../src", "../client"]
+  "include": ["src/**/*", "../shared/types.ts"],
+  "exclude": ["node_modules", "dist", "../client", "../src", "../tests"]
 }
