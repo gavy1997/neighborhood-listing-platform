@@ -68,7 +68,7 @@ export function buildSmsConfirmation(projectName) {
 export async function maybeSendConfirmationSms({ eventId, toPhone, hasExplicitConsent, smsClient }) {
   const outboundEnabled = process.env.ENABLE_OUTBOUND_SMS === 'true';
 
-  if (!hasExplicitConsent) {
+  if (typeof hasExplicitConsent !== 'boolean' || hasExplicitConsent !== true) {
     logEvent({ eventId, status: 'sms_skipped_no_consent', phone: toPhone, note: 'Explicit consent missing' });
     return { sent: false, reason: 'no_consent' };
   }
