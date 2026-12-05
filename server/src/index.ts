@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { Pool } from 'pg';
-import type { Property } from '../../shared/types';
+import type { Property } from './types';
 
 const app = express();
 const port = process.env.PORT || 5000;
