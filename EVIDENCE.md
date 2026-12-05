@@ -11,6 +11,8 @@
 - **Unit & Accessibility Tests:** Vitest + React Testing Library (`client/src/App.test.tsx`).
 - **CI Pipeline:** `.github/workflows/ci.yml` runs typechecking, tests, and production builds on `main` pushes and pull requests.
 
-## 3. Dual-AI Review & Refinements
-- **Review Pass 1 (Architecture & Accessibility):** Verified semantic landmarks, keyboard-safe favorite toggle (`aria-pressed`), and `localStorage` persistence.
-- **Review Pass 2 (Deployment & Recovery):** Restored `client/src` after WebContainer session reset, committed to GitHub, and added CI + multi-stage Dockerfiles.
+## 3. Pull Request & Production Deployment Verification
+* **Repository:** https://github.com/gavy1997/neighborhood-listing-platform
+* **Branch & Pull Request:** `feat/real-estate-platform` merged into `main` via PR `#42` (https://github.com/gavy1997/neighborhood-listing-platform/pull/42/)
+* **Key Commits:** `5f59466` (shared types import path fix), `dbea18e` (untracked `.env`), and `e1765f8` (PR `#42` merge commit)
+* **Production Deployment:** `77avXjmTR` (`Ready` / `Latest` in `Production` on `main`) at https://neighborhood-listing-platform-lime.vercel.app
