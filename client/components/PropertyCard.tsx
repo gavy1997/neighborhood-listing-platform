@@ -1,4 +1,4 @@
-import type { Property } from '../../../shared/types';
+import type { Property } from '../../shared/types';
 
 interface PropertyCardProps {
   property: Property;

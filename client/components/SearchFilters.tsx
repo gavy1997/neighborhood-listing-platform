@@ -1,4 +1,4 @@
-import type { PropertyType } from '../../../shared/types';
+import type { PropertyType } from '../../shared/types';
 
 export type PropertyTypeFilter = 'all' | PropertyType;
 
