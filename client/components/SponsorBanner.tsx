@@ -1,4 +1,4 @@
-import type { Sponsor } from '../../../shared/types';
+import type { Sponsor } from '../../shared/types';
 
 interface SponsorBannerProps {
   sponsor: Sponsor;
