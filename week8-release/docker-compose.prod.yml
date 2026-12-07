@@ -1,0 +1,55 @@
+name: barriolist-week8-prod
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-barriolist}
+      POSTGRES_DB: ${POSTGRES_DB:-barriolist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./server/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 15
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      BIND_HOST: 0.0.0.0
+      TRUST_PROXY: "1"
+      DATABASE_URL: postgres://${POSTGRES_USER:-barriolist}:${POSTGRES_PASSWORD:?Set in .env}@db:5432/${POSTGRES_DB:-barriolist}
+      FRONTEND_URL: ${FRONTEND_URL:?Set in .env}
+      REDIS_HOST: redis
+      RESO_API_BASE_URL: ${RESO_API_BASE_URL:-}
+      RESO_ACCESS_TOKEN: ${RESO_ACCESS_TOKEN:-}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    depends_on: [api]
+    restart: unless-stopped
+    ports: ["${PROD_BIND:-127.0.0.1}:${PROD_PORT:-8080}:8080"]
+volumes:
+  pgdata:
+  redisdata:
