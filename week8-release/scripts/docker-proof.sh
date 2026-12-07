@@ -17,7 +17,7 @@ printf 'API runtime user: %s\nClient runtime user: %s\n' "$api_user" "$client_us
 printf '\nDatabase health\n'
 curl -fsS "$base_url/health" | tee /dev/stderr | grep -q '"database":"connected"'
 printf '\nSeed listings\n'
-curl -fsS "$base_url/api/properties" | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{const rows=JSON.parse(s);if(rows.length!==3)process.exitCode=1;console.log(rows.map(r=>r.id+" "+r.title).join("\n"))})'
+curl -fsS "$base_url/api/properties" | "${compose[@]}" exec -T api node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{const rows=JSON.parse(s);if(rows.length!==3)process.exitCode=1;console.log(rows.map(r=>r.id+" "+r.title).join("\n"))})'
 
 printf '\nBackup and isolated restore\n'
 "${compose[@]}" exec -T db sh -eu -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$backup"

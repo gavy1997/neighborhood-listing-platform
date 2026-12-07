@@ -1,0 +1,66 @@
+name: Week 8 quality gate
+on:
+  pull_request:
+    paths:
+      - 'week8-release/**'
+      - '.github/workflows/week8-quality-gate.yml'
+  push:
+    branches: [main, week8/december-submission]
+    paths:
+      - 'week8-release/**'
+      - '.github/workflows/week8-quality-gate.yml'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: week8-release
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: week8-release/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - name: Boot disposable production stack
+        run: |
+          cp .env.example .env
+          chmod 600 .env
+          sed -i "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          docker compose -f docker-compose.prod.yml config --quiet
+          docker compose -f docker-compose.prod.yml up --build -d
+          for attempt in {1..30}; do
+            if curl -fsS "$BASE_URL/health" | grep -q '"database":"connected"'; then exit 0; fi
+            sleep 2
+          done
+          docker compose -f docker-compose.prod.yml ps
+          exit 1
+      - name: Browser and accessibility tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Capture Docker runtime evidence
+        run: |
+          set -o pipefail
+          bash scripts/docker-proof.sh 2>&1 | tee evidence/docker-runtime.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week8-docker-evidence
+          path: |
+            week8-release/evidence/docker-runtime.log
+            week8-release/client/test-results/
+          if-no-files-found: ignore
+      - name: Clean up disposable CI database
+        if: always()
+        run: |
+          if test -f .env; then docker compose -f docker-compose.prod.yml down -v; fi
