@@ -1,8 +1,22 @@
-export default function App() {
-    return (
-      <main className="min-h-screen bg-slate-50 p-6 text-slate-900">
-        <h1 className="text-3xl font-bold">Real Estate Platform</h1>
-        <p className="mt-2 text-slate-700">Week 1 client container is running.</p>
-      </main>
+const [error, setError] = useState<string | null>(null);
+const [isLoading, setIsLoading] = useState<boolean>(true);
+
+const fetchProperties = async () => {
+  setIsLoading(true);
+  setError(null);
+  try {
+    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? '';
+    const res = await fetch(`${baseUrl}/properties`);
+    if (!res.ok) {
+      throw new Error(`Server responded with status ${res.status}`);
+    }
+    const data = await res.json();
+    setProperties(data);
+  } catch {
+    setError(
+      'Unable to load property listings right now. Our database may be temporarily offline.'
     );
+  } finally {
+    setIsLoading(false);
   }
+};
