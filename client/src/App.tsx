@@ -1,13 +1,36 @@
 import { useEffect, useState } from 'react';
 
+export interface PropertyAddress {
+  street?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+}
+
 export interface Property {
   id: string;
   title?: string;
   price?: number;
-  address?: string;
+  address?: string | PropertyAddress;
   neighborhood?: string;
+  imageUrl?: string;
   image_url?: string;
   [key: string]: unknown;
+}
+
+function formatAddress(address: Property['address']): string {
+  if (!address) {
+    return '';
+  }
+  if (typeof address === 'string') {
+    return address;
+  }
+  const cityStateZip = [address.city, address.state, address.zipCode]
+    .filter((part): part is string => Boolean(part && part.trim()))
+    .join(' ');
+  return [address.street, cityStateZip]
+    .filter((part): part is string => Boolean(part && part.trim()))
+    .join(', ');
 }
 
 export default function App() {
@@ -75,26 +98,33 @@ export default function App() {
             aria-label="Property listings"
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {properties.map((property) => (
-              <article
-                key={property.id}
-                className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
-              >
-                {property.image_url && (
-                  <img
-                    src={property.image_url}
-                    alt={property.title ?? `Property ${property.id}`}
-                    className="mb-3 h-48 w-full rounded object-cover"
-                  />
-                )}
-                <h2 className="text-base font-semibold">
-                  {property.title ?? property.id}
-                </h2>
-                {property.address && (
-                  <p className="mt-1 text-sm text-gray-600">{property.address}</p>
-                )}
-              </article>
-            ))}
+            {properties.map((property) => {
+              const imageSrc = property.imageUrl ?? property.image_url;
+              const formattedAddress = formatAddress(property.address);
+
+              return (
+                <article
+                  key={property.id}
+                  className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
+                >
+                  {imageSrc && (
+                    <img
+                      src={imageSrc}
+                      alt={property.title ?? `Property ${property.id}`}
+                      className="mb-3 h-48 w-full rounded object-cover"
+                    />
+                  )}
+                  <h2 className="text-base font-semibold">
+                    {property.title ?? property.id}
+                  </h2>
+                  {formattedAddress && (
+                    <p className="mt-1 text-sm text-gray-600">
+                      {formattedAddress}
+                    </p>
+                  )}
+                </article>
+              );
+            })}
           </section>
         )}
       </main>
