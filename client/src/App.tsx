@@ -22,7 +22,7 @@ export default function App() {
       const baseUrl =
         (import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }).env
           ?.VITE_API_BASE_URL ?? '';
-      const res = await fetch(`${baseUrl}/properties`);
+      const res = await fetch(`${baseUrl}/api/properties`);
       if (!res.ok) {
         throw new Error(`Server responded with status ${res.status}`);
       }
