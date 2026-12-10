@@ -16,3 +16,14 @@
 * **Branch & Pull Request:** `feat/real-estate-platform` merged into `main` via PR `#42` (https://github.com/gavy1997/neighborhood-listing-platform/pull/42/)
 * **Key Commits:** `5f59466` (shared types import path fix), `dbea18e` (untracked `.env`), and `e1765f8` (PR `#42` merge commit)
 * **Production Deployment:** `77avXjmTR` (`Ready` / `Latest` in `Production` on `main`) at https://neighborhood-listing-platform-lime.vercel.app
+
+## 4. Platform Resilience & Chaos Drills Verification
+- **Drill 1 — Database / API Outage & Recovery:**
+  - *Failure Injection:* When `real_estate_api` / PostgreSQL is unreachable, the client catches the failed `/api/properties` request and renders the non-blocking **Service Temporarily Unavailable** alert banner with a keyboard-accessible **Retry Connection** button instead of crashing.
+  - *Recovery & Proxy Alignment:* Configured `client/src/App.tsx` (`${baseUrl}/api/properties`, commit `3053cae`) and Vite's `/api` dev proxy to `http://api:5000` (`client/vite.config.ts`, commit `49fa8c8`). Verified `curl -i http://localhost:5000/api/properties` returns `200 OK` with JSON property records (`prop-101`, `prop-102`, `prop-103`) and clicking **Retry Connection** clears the banner and renders live listings.
+- **Drill 2 — Malformed / Missing Media Fallback:**
+  - *Observed Behavior:* Property cards handle broken, empty, or invalid `imageUrl` fields gracefully via fallback rendering and descriptive `alt` text without breaking card layout or throwing unhandled UI errors.
+- **Drill 3 — Upstream `500` API Error & BullMQ Retry Backoff:**
+  - *Observed Behavior:* Simulated/upstream `500` responses surface structured error feedback on the frontend without white-screening, while background queue jobs use BullMQ exponential retry backoff (`attempts` + exponential `backoff` delay) to avoid tight retry loops during transient failures.
+- **Drill 4 — Accessibility & Keyboard Navigation Drill:**
+  - *Observed Behavior:* Verified `Tab` focus order and `Enter` / `Space` activation on **Retry Connection**, search filters, and favorite toggles (`aria-pressed`), alongside `role="status"` / `role="alert"` live announcements and descriptive image `alt` text.
