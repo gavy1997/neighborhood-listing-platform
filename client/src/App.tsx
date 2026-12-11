@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import {
+  SearchFilters,
+  type PropertyTypeFilter,
+} from './components/SearchFilters';
 
 export interface PropertyAddress {
   street?: string;
@@ -11,6 +15,7 @@ export interface Property {
   id: string;
   title?: string;
   price?: number;
+  propertyType?: string;
   address?: string | PropertyAddress;
   neighborhood?: string;
   imageUrl?: string;
@@ -38,22 +43,29 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [propertyType, setPropertyType] = useState<PropertyTypeFilter>('all');
+  const [location, setLocation] = useState<string>('all');
+  const [priceError, setPriceError] = useState<string | undefined>(undefined);
+
   const fetchProperties = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const baseUrl =
-        (import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }).env
-          ?.VITE_API_BASE_URL ?? '';
-      const res = await fetch(`${baseUrl}/api/properties`);
-      if (!res.ok) {
-        throw new Error(`Server responded with status ${res.status}`);
+      const response = await fetch('/api/properties');
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
       }
-      const data: unknown = await res.json();
-      setProperties(Array.isArray(data) ? (data as Property[]) : []);
-    } catch {
+      const data: unknown = await response.json();
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray((data as { properties?: unknown })?.properties)
+          ? (data as { properties: Property[] }).properties
+          : [];
+      setProperties(list as Property[]);
+    } catch (err) {
       setError(
-        'Unable to load property listings right now. Our database may be temporarily offline.'
+        err instanceof Error ? err.message : 'Unable to load property listings.'
       );
     } finally {
       setIsLoading(false);
@@ -64,6 +76,57 @@ export default function App() {
     void fetchProperties();
   }, []);
 
+  const handleMinPriceChange = (value: string) => {
+    setMinPrice(value);
+    if (value.trim() === '') {
+      setPriceError(undefined);
+      return;
+    }
+    const parsed = Number(value);
+    if (Number.isNaN(parsed) || parsed < 0) {
+      setPriceError('Enter a valid non-negative minimum price.');
+    } else {
+      setPriceError(undefined);
+    }
+  };
+
+  const handleResetFilters = () => {
+    setMinPrice('');
+    setPropertyType('all');
+    setLocation('all');
+    setPriceError(undefined);
+  };
+
+  const parsedMinPrice = minPrice.trim() === '' ? null : Number(minPrice);
+  const hasValidMinPrice =
+    parsedMinPrice !== null &&
+    !Number.isNaN(parsedMinPrice) &&
+    parsedMinPrice >= 0;
+
+  const filteredProperties = properties.filter((property) => {
+    if (hasValidMinPrice && (property.price ?? 0) < parsedMinPrice) {
+      return false;
+    }
+    if (propertyType !== 'all' && property.propertyType !== propertyType) {
+      return false;
+    }
+    if (location !== 'all') {
+      const target = location.toLowerCase();
+      const city =
+        typeof property.address === 'string'
+          ? property.address
+          : property.address?.city ?? '';
+      const neighborhood = property.neighborhood ?? '';
+      if (
+        !city.toLowerCase().includes(target) &&
+        !neighborhood.toLowerCase().includes(target)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  });
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <header className="border-b border-gray-200 bg-white">
@@ -73,6 +136,33 @@ export default function App() {
       </header>
 
       <main id="main-content" className="mx-auto max-w-7xl px-4 py-6">
+        <section aria-label="Filter listings" className="mb-6 space-y-3">
+          <SearchFilters
+            minPrice={minPrice}
+            propertyType={propertyType}
+            priceError={priceError}
+            onMinPriceChange={handleMinPriceChange}
+            onPropertyTypeChange={setPropertyType}
+            onReset={handleResetFilters}
+          />
+          <div className="flex items-center gap-2">
+            <label htmlFor="filter-location" className="text-sm font-medium">
+              Location
+            </label>
+            <select
+              id="filter-location"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm"
+            >
+              <option value="all">All Locations</option>
+              <option value="Los Angeles">Los Angeles</option>
+              <option value="Pasadena">Pasadena</option>
+              <option value="Long Beach">Long Beach</option>
+            </select>
+          </div>
+        </section>
+
         {error && (
           <div
             role="alert"
@@ -98,7 +188,7 @@ export default function App() {
             aria-label="Property listings"
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {properties.map((property) => {
+            {filteredProperties.map((property) => {
               const imageSrc = property.imageUrl ?? property.image_url;
               const formattedAddress = formatAddress(property.address);
 
@@ -111,6 +201,9 @@ export default function App() {
                     <img
                       src={imageSrc}
                       alt={property.title ?? `Property ${property.id}`}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
                       className="mb-3 h-48 w-full rounded object-cover"
                     />
                   )}

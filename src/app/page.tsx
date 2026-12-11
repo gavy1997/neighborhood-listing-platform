@@ -1,38 +1,42 @@
-import { SearchFilters } from '../components/SearchFilters';
+import PropertyListingsClient, { type PropertyItem } from '../components/PropertyListingsClient';
 import SponsorBanner from '../components/SponsorBanner';
-import { PropertyCard } from '../components/PropertyCard';
 
-export interface Property {
-  id: string;
-  title: string;
-  address: string;
-  price: number;
-  bedrooms: number;
-  bathrooms?: number;
-  imageUrl?: string;
-}
-
-const sampleProperties: Property[] = [
+const sampleProperties: PropertyItem[] = [
   {
-    id: 'prop-101',
+    id: 1,
     title: 'Modern Downtown Loft',
     address: '123 Main St, Suite 4B, Cityville',
     price: 2400,
     bedrooms: 2,
+    propertyType: 'Loft',
+    imageUrl: '/images/loft.jpg',
+  },
+  {
+    id: 2,
+    title: 'Seaside Cottage',
+    address: { street: '45 Ocean Ave', city: 'Seaside', state: 'CA', zip: '90001' },
+    price: 3200,
+    bedrooms: 3,
+    propertyType: 'House',
+    imageUrl: '/images/cottage.jpg',
+  },
+  {
+    id: 3,
+    title: 'Suburban Family Home',
+    address: { street: '789 Maple Dr', city: 'Suburbia', state: 'CA', zip: '90002' },
+    price: 2800,
+    bedrooms: 4,
+    propertyType: 'House',
+    imageUrl: '/images/house.jpg',
   },
 ];
 
 export default function HomePage() {
   return (
-    <main>
-      <h1>Property Listings</h1>
-      <SearchFilters />
-      {sampleProperties.map((property) => (
-        <div key={property.id}>
-          <PropertyCard property={property} />
-          <SponsorBanner propertyId={property.id} targetZip="90001" />
-        </div>
-      ))}
+    <main className="mx-auto max-w-4xl p-6">
+      <h1 className="mb-4 text-2xl font-bold">Property Listings</h1>
+      <PropertyListingsClient properties={sampleProperties} />
+      <SponsorBanner propertyId={String(sampleProperties[0].id)} targetZip="90001" />
     </main>
   );
 }
