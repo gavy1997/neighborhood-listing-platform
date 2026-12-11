@@ -12,10 +12,10 @@
 - **CI Pipeline:** `.github/workflows/ci.yml` runs typechecking, tests, and production builds on `main` pushes and pull requests.
 
 ## 3. Pull Request & Production Deployment Verification
-* **Repository:** https://github.com/gavy1997/neighborhood-listing-platform
-* **Branch & Pull Request:** `feat/real-estate-platform` merged into `main` via PR `#42` (https://github.com/gavy1997/neighborhood-listing-platform/pull/42/)
-* **Key Commits:** `5f59466` (shared types import path fix), `dbea18e` (untracked `.env`), and `e1765f8` (PR `#42` merge commit)
-* **Production Deployment:** `77avXjmTR` (`Ready` / `Latest` in `Production` on `main`) at https://neighborhood-listing-platform-lime.vercel.app
+- **Repository:** https://github.com/gavy1997/neighborhood-listing-platform
+- **Branch & Pull Request:** `feat/real-estate-platform` merged into `main` via PR `#42` (https://github.com/gavy1997/neighborhood-listing-platform/pull/42/)
+- **Key Commits:** `5f59466` (shared types import path fix), `dbea18e` (untracked `.env`), and `e1765f8` (PR `#42` merge commit)
+- **Production Deployment:** `77avXjmTR` (`Ready` / `Latest` in `Production` on `main`) at https://neighborhood-listing-platform-lime.vercel.app
 
 ## 4. Platform Resilience & Chaos Drills Verification
 - **Drill 1 — Database / API Outage & Recovery:**
@@ -27,3 +27,13 @@
   - *Observed Behavior:* Simulated/upstream `500` responses surface structured error feedback on the frontend without white-screening, while background queue jobs use BullMQ exponential retry backoff (`attempts` + exponential `backoff` delay) to avoid tight retry loops during transient failures.
 - **Drill 4 — Accessibility & Keyboard Navigation Drill:**
   - *Observed Behavior:* Verified `Tab` focus order and `Enter` / `Space` activation on **Retry Connection**, search filters, and favorite toggles (`aria-pressed`), alongside `role="status"` / `role="alert"` live announcements and descriptive image `alt` text.
+
+## Chaos & Resilience Drill Log
+
+| # | Task | Expected Screen Reader Announcement | Status |
+| --- | --- | --- | --- |
+| 1 | Landmark Navigation | Announces landmarks/headings (`heading level 1`, search filters, sponsored section) | Pass |
+| 2 | Filter Form | Announces labeled dropdowns/controls (`Min Price`, `Property Type`, etc.) | Pass |
+| 3 | Sponsor Identification | Announces `Sponsored` label and call-to-action link clearly | Pass |
+| 4 | Property Card Facts | Reads price, title, address, and specs without duplicate/raw HTML noise | Pass |
+| 5 | Save Favorite Toggle | Announces toggle state change (`pressed` / not pressed) via `aria-pressed` | Pass |
