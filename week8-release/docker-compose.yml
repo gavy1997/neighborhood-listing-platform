@@ -1,0 +1,46 @@
+name: barriolist-week8-dev
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-barriolist}
+      POSTGRES_DB: ${POSTGRES_DB:-barriolist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set in .env}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./server/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile.dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      BIND_HOST: 0.0.0.0
+      FRONTEND_URL: http://localhost:3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-barriolist}:${POSTGRES_PASSWORD:?Set in .env}@db:5432/${POSTGRES_DB:-barriolist}
+    ports: ["127.0.0.1:5000:5000"]
+    volumes:
+      - ./server/src:/app/server/src:ro
+      - ./shared:/app/shared:ro
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile.dev
+    depends_on: [api]
+    environment:
+      API_PROXY_URL: http://api:5000
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - ./client/src:/app/client/src:ro
+      - ./client/public:/app/client/public:ro
+      - ./shared:/app/shared:ro
+volumes:
+  pgdata:

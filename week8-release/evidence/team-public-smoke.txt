@@ -1,0 +1,9 @@
+Team deployment observed December 6, 2026 (Pacific)
+https://neighborhood-listing-platform-lime.vercel.app
+
+GET /                 200
+GET /api/listings     500 {"error":"Could not retrieve listings."}
+GET /health           404
+GET /api/health       404
+
+Read-only public probes. No production state was changed.

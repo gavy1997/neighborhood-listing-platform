@@ -1,0 +1,24 @@
+PostgreSQL version {"server_version":"19.0"}
+  ➜  Local:   http://127.0.0.1:28180/
+API listening on port 28181
+Health 200 {"status":"healthy","database":"connected"}
+Seed listing IDs ["prop-102","prop-103","prop-101"]
+Unapproved origin and security headers {"status":403,"frame":"SAMEORIGIN","contentTypeOptions":"nosniff","cors":null,"poweredBy":null}
+Invalid price 400 {"error":"Invalid minPrice parameter."}
+
+Running 3 tests using 1 worker
+
+(node:55174) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › client/tests/release.spec.ts:4:1 › search, focus order, filtering, and saved state (2.8s)
+  ✓  2 [chromium] › client/tests/release.spec.ts:35:1 › WCAG 2.1 AA scan and 1/2/3-column responsive layouts (1.2s)
+  ✓  3 [chromium] › client/tests/release.spec.ts:51:1 › failed media keeps its aspect ratio and accessible description (442ms)
+
+  3 passed (9.3s)
+Actual seeded row image failure "Fallback visible with accessible name"
+Expired sponsor "No sponsor returned"
+An idle database connection closed unexpectedly.
+An idle database connection closed unexpectedly.
+Actual database stopped, health 503 {"status":"unavailable","database":"disconnected"}
+Database recovery and persistence "Keyboard retry restored original listings after Postgres restart"
+Rate limiting {"lastStatus":429}
