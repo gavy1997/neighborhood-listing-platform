@@ -33,3 +33,12 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO sponsors VALUES
 ('spon-01', 'Pacific Coast Mortgage', 'Lock in 30-year fixed rates under 5.8% this week only.', 'Check Eligibility', 'https://example.com/rates', 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=100&q=80', 'Pacific Coast Mortgage geometric triangle corporate emblem')
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO properties (id, title, street, city, state, zip_code, price, bedrooms, bathrooms, square_feet, image_url, image_alt, property_type) VALUES
+('prop-101', 'Modern Downtown Loft', '400 South Spring St #8B', 'Los Angeles', 'CA', '90013', 789000, 1, 1.0, 950, '/images/loft.jpg', 'Modern multi-level interior loft with warm wood stairs and kitchen', 'condo'),
+('prop-102', 'Seaside Cottage', '2214 Raymond Avenue', 'Long Beach', 'CA', '90806', 915000, 3, 2.0, 1850, '/images/cottage.jpg', 'Charming white craftsman cottage with front porch and green landscaping', 'single-family'),
+('prop-103', 'Suburban Family Home', '1428 Elm Avenue', 'Pasadena', 'CA', '91104', 1250000, 4, 3.0, 2450, '/images/suburban.jpg', 'Two-story gray suburban house with white trim and attached garage', 'single-family')
+ON CONFLICT (id) DO UPDATE SET
+  title = EXCLUDED.title,
+  image_url = EXCLUDED.image_url,
+  image_alt = EXCLUDED.image_alt,
+  property_type = EXCLUDED.property_type;
