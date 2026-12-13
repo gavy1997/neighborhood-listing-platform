@@ -1,17 +1,15 @@
-# Stage 1: Build static bundle
 FROM node:20-alpine AS builder
-WORKDIR /app/client
+WORKDIR /app
+COPY client/package*.json ./client/
+RUN npm --prefix client ci
+COPY shared ./shared
+COPY client ./client
+ARG VITE_API_BASE_URL=http://localhost:5000/api
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+RUN npm --prefix client run build
 
-COPY client/package*.json ./
-RUN npm ci
-
-COPY client/ ./
-COPY shared/ ../shared/
-RUN npm run build
-
-# Stage 2: Serve with Nginx
-FROM nginx:1.27-alpine AS runner
+FROM nginxinc/nginx-unprivileged:alpine AS production
 COPY --from=builder /app/client/dist /usr/share/nginx/html
-
-EXPOSE 80
+COPY client/nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
