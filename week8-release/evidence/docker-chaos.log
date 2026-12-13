@@ -1,0 +1,8 @@
+ Container barriolist-week8-prod-api-1 Restarting
+ Container barriolist-week8-prod-api-1 Started
+ Container barriolist-week8-prod-db-1 Stopping
+ Container barriolist-week8-prod-db-1 Stopped
+Docker PostgreSQL stopped: {"status":"unavailable","database":"disconnected"}
+ Container barriolist-week8-prod-db-1 Starting
+ Container barriolist-week8-prod-db-1 Started
+Docker PostgreSQL restart and keyboard Retry restored the original listing.
