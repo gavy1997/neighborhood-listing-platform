@@ -1,4 +1,8 @@
-import PropertyListingsClient, { type PropertyItem } from '../components/PropertyListingsClient';
+
+import PropertyListingsClient, {
+  type PropertyItem,
+} from '../components/PropertyListingsClient';
+
 import SponsorBanner from '../components/SponsorBanner';
 
 const sampleProperties: PropertyItem[] = [
@@ -14,7 +18,12 @@ const sampleProperties: PropertyItem[] = [
   {
     id: 2,
     title: 'Seaside Cottage',
-    address: { street: '45 Ocean Ave', city: 'Seaside', state: 'CA', zip: '90001' },
+    address: {
+      street: '45 Ocean Ave',
+      city: 'Seaside',
+      state: 'CA',
+      zip: '90001',
+    },
     price: 3200,
     bedrooms: 3,
     propertyType: 'House',
@@ -23,20 +32,34 @@ const sampleProperties: PropertyItem[] = [
   {
     id: 3,
     title: 'Suburban Family Home',
-    address: { street: '789 Maple Dr', city: 'Suburbia', state: 'CA', zip: '90002' },
+    address: {
+      street: '789 Maple Dr',
+      city: 'Suburbia',
+      state: 'CA',
+      zip: '90002',
+    },
     price: 2800,
     bedrooms: 4,
     propertyType: 'House',
-    imageUrl: '/images/house.jpg',
+    imageUrl: '/images/suburban.jpg',
   },
 ];
 
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <h1 className="mb-4 text-2xl font-bold">Property Listings</h1>
+    <main className="mx-auto max-w-7xl p-6">
+      <h1 className="mb-6 text-3xl font-bold">
+        Property Listings
+      </h1>
+
       <PropertyListingsClient properties={sampleProperties} />
-      <SponsorBanner propertyId={String(sampleProperties[0].id)} targetZip="90001" />
+
+      <div className="mt-10">
+        <SponsorBanner
+          propertyId={String(sampleProperties[0].id)}
+          targetZip="90001"
+        />
+      </div>
     </main>
   );
 }
