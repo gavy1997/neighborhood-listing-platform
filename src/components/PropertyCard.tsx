@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 
 interface Property {
@@ -11,14 +12,9 @@ interface Property {
   imageUrl?: string;
 }
 
-interface PropertyCardProps {
-  property: Property;
-}
-
-export function PropertyCard({ property }: PropertyCardProps) {
+export default function PropertyCard({ property }: { property: Property }) {
   return (
     <article className="overflow-hidden rounded-xl border bg-white shadow-sm transition hover:shadow-lg">
-
       <div className="relative h-56 w-full bg-gray-100">
         {property.imageUrl ? (
           <Image
@@ -43,17 +39,14 @@ export function PropertyCard({ property }: PropertyCardProps) {
         {typeof property.price === 'number' && (
           <p className="text-xl font-bold text-blue-700">
             ${property.price.toLocaleString('en-US')}
-          </p>
+        </p>
         )}
 
         <div className="flex flex-wrap gap-3 text-sm text-gray-600">
           {property.bedrooms !== undefined && (
             <span>{property.bedrooms} Bedrooms</span>
           )}
-
-          <span>
-            {property.propertyType ?? property.type ?? 'Property'}
-          </span>
+          <span>{property.propertyType ?? property.type ?? 'Property'}</span>
         </div>
 
         {property.address && (
@@ -62,9 +55,6 @@ export function PropertyCard({ property }: PropertyCardProps) {
           </p>
         )}
       </div>
-
     </article>
   );
 }
-
-export default PropertyCard;
