@@ -1,41 +1,96 @@
-'use client';
-import React from 'react';
 
-export const SearchFilters: React.FC = () => {
+'use client';
+
+interface SearchFiltersProps {
+  maxPrice: string;
+  onMaxPriceChange: (value: string) => void;
+  propertyType: string;
+  onPropertyTypeChange: (value: string) => void;
+  location: string;
+  onLocationChange: (value: string) => void;
+  locations: string[];
+  onResetFilters: () => void;
+}
+
+export function SearchFilters({
+  maxPrice,
+  onMaxPriceChange,
+  propertyType,
+  onPropertyTypeChange,
+  location,
+  onLocationChange,
+  locations,
+  onResetFilters,
+}: SearchFiltersProps) {
   return (
-    <section aria-labelledby="search-heading" className="bg-gray-50 p-4 rounded-lg mb-6 border">
-      <h2 id="search-heading" className="sr-only">Search and Filter Properties</h2>
-      <form onSubmit={(e) => e.preventDefault()} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <section className="mb-6 rounded-lg border bg-gray-50 p-4">
+      <h2 className="mb-4 text-lg font-semibold">
+        Search and Filter Properties
+      </h2>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+
         <div>
-          <label htmlFor="location-select" className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="mb-1 block text-sm font-medium">
             Location
           </label>
           <select
-            id="location-select"
-            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={location}
+            onChange={(e) => onLocationChange(e.target.value)}
+            className="w-full rounded-md border bg-white p-2"
           >
             <option value="">All Locations</option>
-            <option value="cityville">Cityville</option>
-            <option value="pleasantville">Pleasantville</option>
-            <option value="seaside">Seaside</option>
+            {locations.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
           </select>
         </div>
 
         <div>
-          <label htmlFor="price-select" className="block text-sm font-medium text-gray-700 mb-1">
-            Max Price
+          <label className="mb-1 block text-sm font-medium">
+            Maximum Price ($)
+          </label>
+          <input
+            type="number"
+            min="0"
+            value={maxPrice}
+            onChange={(e) => onMaxPriceChange(e.target.value)}
+            placeholder="Any Price"
+            className="w-full rounded-md border bg-white p-2"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium">
+            Property Type
           </label>
           <select
-            id="price-select"
-            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={propertyType}
+            onChange={(e) => onPropertyTypeChange(e.target.value)}
+            className="w-full rounded-md border bg-white p-2"
           >
-            <option value="">Any Price</option>
-            <option value="2000">$2,000</option>
-            <option value="3000">$3,000</option>
-            <option value="4000">$4,000</option>
+            <option value="">All Types</option>
+            <option value="Loft">Loft</option>
+            <option value="House">House</option>
+            <option value="Apartment">Apartment</option>
           </select>
         </div>
-      </form>
+
+        <div className="flex items-end">
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="w-full rounded-md border bg-white px-4 py-2 font-medium hover:bg-gray-100"
+          >
+            Reset Filters
+          </button>
+        </div>
+
+      </div>
     </section>
   );
-};
+}
+
+export default SearchFilters;
