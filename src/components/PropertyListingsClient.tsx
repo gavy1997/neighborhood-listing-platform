@@ -1,17 +1,17 @@
+
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import SearchFilters from './SearchFilters';
+import { useMemo, useState } from 'react';
 import PropertyCard from './PropertyCard';
 
-export interface PropertyAddress {
+interface PropertyAddress {
   street?: string;
   city?: string;
   state?: string;
   zip?: string;
 }
 
-export interface PropertyItem {
+interface PropertyItem {
   id: string | number;
   title?: string;
   address?: string | PropertyAddress;
@@ -24,11 +24,17 @@ export interface PropertyItem {
 
 function formatAddress(address?: string | PropertyAddress): string {
   if (!address) return '';
-  if (typeof address === 'string') return address;
 
-  return [address.street, address.city, address.state, address.zip]
-    .filter(Boolean)
-    .join(', ');
+  if (typeof address === 'string') {
+    return address;
+  }
+
+  return [
+    address.street,
+    address.city,
+    address.state,
+    address.zip,
+  ].filter(Boolean).join(', ');
 }
 
 export default function PropertyListingsClient({
@@ -36,100 +42,107 @@ export default function PropertyListingsClient({
 }: {
   properties: PropertyItem[];
 }) {
-  const [maxPrice, setMaxPrice] = useState('');
+  const [minPrice, setMinPrice] = useState('');
   const [propertyType, setPropertyType] = useState('');
   const [location, setLocation] = useState('');
 
-  const locations = useMemo(() => {
-    return Array.from(
-      new Set(
-        properties
-          .map((property) => {
-            if (typeof property.address === 'string') {
-              return property.address.split(',').at(-2)?.trim();
-            }
-            return property.address?.city;
-          })
-          .filter((city): city is string => Boolean(city))
-      )
-    );
-  }, [properties]);
-
   const filteredProperties = useMemo(() => {
     return properties.filter((property) => {
-      const price = Number(property.price ?? 0);
-
-      const matchesPrice =
-        !maxPrice || price <= Number(maxPrice);
+      const priceMatches =
+        !minPrice ||
+        Number(property.price ?? 0) >= Number(minPrice);
 
       const type = String(
         property.propertyType ?? property.type ?? ''
       ).toLowerCase();
 
-      const matchesType =
-        !propertyType || type === propertyType.toLowerCase();
+      const typeMatches =
+        !propertyType ||
+        type.includes(propertyType.toLowerCase());
 
       const address = formatAddress(property.address).toLowerCase();
 
-      const matchesLocation =
-        !location || address.includes(location.toLowerCase());
+      const locationMatches =
+        !location ||
+        address.includes(location.toLowerCase());
 
-      return matchesPrice && matchesType && matchesLocation;
+      return priceMatches && typeMatches && locationMatches;
     });
-  }, [properties, maxPrice, propertyType, location]);
-
-  const handleReset = () => {
-    setMaxPrice('');
-    setPropertyType('');
-    setLocation('');
-  };
+  }, [properties, minPrice, propertyType, location]);
 
   return (
     <section>
-      <SearchFilters
-        maxPrice={maxPrice}
-        onMaxPriceChange={setMaxPrice}
-        propertyType={propertyType}
-        onPropertyTypeChange={setPropertyType}
-        location={location}
-        onLocationChange={setLocation}
-        locations={locations}
-        onResetFilters={handleReset}
-      />
+      <div className="mb-6 grid grid-cols-1 gap-4 rounded-xl border bg-gray-50 p-4 md:grid-cols-3">
 
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xl font-semibold">
-          Available Properties
-        </h2>
-        <span className="text-sm text-gray-600">
-          {filteredProperties.length} properties found
-        </span>
+        <div>
+          <label className="mb-1 block text-sm font-medium">
+            Minimum Price
+          </label>
+          <input
+            type="number"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            placeholder="Minimum price"
+            className="w-full rounded-md border bg-white p-2"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium">
+            Property Type
+          </label>
+          <select
+            value={propertyType}
+            onChange={(e) => setPropertyType(e.target.value)}
+            className="w-full rounded-md border bg-white p-2"
+          >
+            <option value="">All Types</option>
+            <option value="Loft">Loft</option>
+            <option value="House">House</option>
+            <option value="Apartment">Apartment</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium">
+            Location
+          </label>
+          <input
+            type="text"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="City or address"
+            className="w-full rounded-md border bg-white p-2"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setMinPrice('');
+            setPropertyType('');
+            setLocation('');
+          }}
+          className="rounded-md border bg-white px-4 py-2 md:col-span-3"
+        >
+          Reset Filters
+        </button>
       </div>
 
+      <p className="mb-4 text-sm text-gray-600">
+        Showing {filteredProperties.length} properties
+      </p>
+
       {filteredProperties.length === 0 ? (
-        <div className="rounded-lg border bg-gray-50 p-8 text-center">
-          <h3 className="font-semibold text-gray-800">
-            No properties found
-          </h3>
-          <p className="mt-2 text-sm text-gray-600">
-            Try changing your search filters.
-          </p>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="mt-4 rounded-md bg-blue-600 px-4 py-2 text-white"
-          >
-            Reset Filters
-          </button>
-        </div>
+        <p>No matching properties found.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {filteredProperties.map((property) => (
             <PropertyCard
               key={property.id}
               property={{
                 ...property,
-                title: property.title ?? `Property ${property.id}`,
+                title: property.title ?? 'Property Listing',
                 address: formatAddress(property.address),
               }}
             />
