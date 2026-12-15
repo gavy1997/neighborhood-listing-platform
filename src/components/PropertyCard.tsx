@@ -14,9 +14,9 @@ interface PropertyCardProps {
 
 export function PropertyCard({ property }: PropertyCardProps) {
   const imageSrc =
-    property.title === 'Suburban Family Home'
-      ? '/images/Pool-house.jpeg'
-      : property.imageUrl || property.image_url || '/placeholder.jpg';
+  property.title === 'Suburban Family Home'
+    ? '/images/pool-house.jpg'
+    : property.imageUrl || property.image_url || '/placeholder.jpg';
 
   return (
     <div className="border rounded-lg p-4 shadow-sm">
