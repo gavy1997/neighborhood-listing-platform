@@ -39,12 +39,13 @@ export default function PropertyCard({ property }: { property: Property }) {
           </p>
         )}
 
-        <div className="flex flex-wrap gap-3 text-sm text-gray-600">
-          {property.bedrooms !== undefined && (
-            <span>{property.bedrooms} Bedrooms</span>
-          )}
-          <span>{property.propertyType ?? property.type ?? 'Property'}</span>
-        </div>
+       <div className="flex flex-wrap gap-3 text-sm text-gray-600">
+  {property.bedrooms !== undefined && (
+    <span>{property.bedrooms} Bedrooms</span>
+  )}
+  <span>•</span>
+  <span>{property.propertyType ?? property.type ?? 'Property'}</span>
+</div>
 
         {property.address && (
           <p className="border-t pt-3 text-sm text-gray-500">
