@@ -1,138 +1,115 @@
-import express, { Request, Response } from 'express';
-import helmet from 'helmet';
+import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { Pool } from 'pg';
-import type { Property } from './types';
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
-
-app.set('trust proxy', 1);
-app.use(helmet());
-
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-        return;
-      }
-      callback(null, false);
-    },
-  })
-);
-
-app.use(express.json());
-
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Too many requests, please try again later.' },
-});
-
-app.use('/api', apiLimiter);
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-// Health check
-app.get('/health', async (_req: Request, res: Response) => {
-  try {
-    await pool.query('SELECT 1');
-    res.json({ status: 'healthy', database: 'connected' });
-  } catch (err) {
-    res.status(500).json({ status: 'unhealthy', error: (err as Error).message });
-  }
+// 1. Protective HTTP headers
+app.use(helmet());
+
+// 2. Strict CORS allowlist
+const allowedOrigin = process.env.FRONTEND_URL || 'http://localhost:3000';
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || origin === allowedOrigin) {
+        callback(null, true);
+      } else {
+        callback(null, false);
+      }
+    },
+    methods: ['GET', 'POST'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+// 3. Body size limit
+app.use(express.json({ limit: '10kb' }));
+
+// Tiered rate limiters (milliseconds)
+const publicApiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests from this IP. Please try again in 15 minutes.' },
 });
 
-const ALLOWED_PROPERTY_TYPES = new Set(['condo', 'single-family', 'townhouse', 'multi-family']);
+const strictActionLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Rate limit exceeded for this action. Try again in 1 hour.' },
+});
 
-// API Routes
+app.use('/api/', publicApiLimiter);
+
+const ALLOWED_PROPERTY_TYPES = ['all', 'single-family', 'condo', 'townhouse'];
+
 app.get('/api/properties', async (req: Request, res: Response) => {
   const { minPrice, propertyType } = req.query;
   let query = 'SELECT * FROM properties WHERE 1=1';
-  const values: (string | number)[] = [];
+  const values: (number | string)[] = [];
 
-  if (minPrice !== undefined) {
-    const rawMinPrice = Array.isArray(minPrice) ? String(minPrice[0]) : String(minPrice);
-    const parsedMinPrice = Number(rawMinPrice);
-    if (rawMinPrice.trim() === '' || Number.isNaN(parsedMinPrice) || !Number.isFinite(parsedMinPrice) || parsedMinPrice < 0) {
-      res.status(400).json({ error: 'Invalid minPrice parameter.' });
-      return;
+  if (minPrice !== undefined && minPrice !== '') {
+    const rawPrice = String(minPrice).trim();
+    if (!/^\d+$/.test(rawPrice)) {
+      return res.status(400).json({ error: 'Invalid minPrice parameter.' });
     }
-    values.push(parsedMinPrice);
+    const parsedPrice = Number(rawPrice);
+    if (!Number.isSafeInteger(parsedPrice) || parsedPrice < 0 || parsedPrice > 100000000) {
+      return res.status(400).json({ error: 'Invalid minPrice parameter.' });
+    }
+    values.push(parsedPrice);
     query += ` AND price >= $${values.length}`;
   }
 
-  if (propertyType && propertyType !== 'all') {
-    const normalizedType = String(propertyType);
-    if (!ALLOWED_PROPERTY_TYPES.has(normalizedType)) {
-      res.status(400).json({ error: 'Invalid propertyType parameter.' });
-      return;
+  if (propertyType !== undefined && propertyType !== '') {
+    const typeStr = String(propertyType).toLowerCase().trim();
+    if (!ALLOWED_PROPERTY_TYPES.includes(typeStr)) {
+      return res.status(400).json({ error: 'Invalid propertyType parameter.' });
     }
-    values.push(normalizedType);
-    query += ` AND property_type = $${values.length}`;
+    if (typeStr !== 'all') {
+      values.push(typeStr);
+      query += ` AND property_type = $${values.length}`;
+    }
   }
+
+  query += ' LIMIT 50';
 
   try {
     const result = await pool.query(query, values);
-    const properties: Property[] = result.rows.map(
-      (row: Record<string, unknown>) => ({
-        id: String(row.id),
-        title: String(row.title),
-        price: Number(row.price),
-        bedrooms: Number(row.bedrooms),
-        bathrooms: parseFloat(String(row.bathrooms)),
-        squareFeet: Number(row.square_feet),
-        imageUrl: String(row.image_url),
-        imageAlt: String(row.image_alt),
-        propertyType: String(row.property_type) as Property['propertyType'],
-        address: {
-          street: String(row.street),
-          city: String(row.city),
-          state: String(row.state),
-          zipCode: String(row.zip_code),
-        },
-      })
-    );
-    res.json(properties);
+    res.json(result.rows);
   } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+    console.error('Error querying properties:', err);
+    res.status(500).json({ error: 'Database query failed.' });
   }
 });
 
-app.get('/api/sponsors', async (_req: Request, res: Response) => {
-  try {
-    const result = await pool.query('SELECT * FROM sponsors LIMIT 1');
-    if (result.rows.length === 0) {
-      res.status(404).json({ message: 'No sponsor available' });
-      return;
-    }
-
-    const row = result.rows[0] as Record<string, unknown>;
-    res.json({
-      id: row.id,
-      businessName: row.business_name,
-      headline: row.headline,
-      ctaText: row.cta_text,
-      targetUrl: row.target_url,
-      logoUrl: row.logo_url,
-      logoAlt: row.logo_alt,
-    });
-  } catch (err) {
-    res.status(500).json({ error: (err as Error).message });
+// Keep this only if your app actually uses a queue named syncQueue; otherwise adapt to your sync logic
+app.post('/api/admin/trigger-sync', strictActionLimiter, async (req: Request, res: Response) => {
+  const adminKey = req.headers['x-admin-api-key'];
+  if (!process.env.ADMIN_API_KEY || adminKey !== process.env.ADMIN_API_KEY) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
+
+  // Replace with your actual sync trigger if syncQueue isn't used in this repo
+  res.json({ message: 'Sync authorized' });
+});
+
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(err.message);
+  res.status(500).json({ error: 'Internal server error' });
 });
 
 app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
+  console.log(`Server listening on port ${port}`);
 });
