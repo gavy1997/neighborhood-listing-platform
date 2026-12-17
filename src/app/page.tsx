@@ -1,4 +1,3 @@
-
 import PropertyListingsClient, {
   type PropertyItem,
 } from '../components/PropertyListingsClient';
