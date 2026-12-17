@@ -43,6 +43,20 @@ const sampleProperties: PropertyItem[] = [
     propertyType: 'House',
     imageUrl: '/images/suburban.jpg',
   },
+  {
+    id: 4,
+    title: 'Sunny Pool House',
+    address: {
+      street: '101 Palm Way',
+      city: 'Cityville',
+      state: 'CA',
+      zip: '90003',
+    },
+    price: 3600,
+    bedrooms: 3,
+    propertyType: 'House',
+    imageUrl: '/images/pool-house.jpg',
+  },
 ];
 
 export default function HomePage() {
