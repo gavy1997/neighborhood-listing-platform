@@ -10,6 +10,6 @@ RUN npm --prefix client run build
 
 FROM nginxinc/nginx-unprivileged:alpine AS production
 COPY --from=builder /app/client/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY client/nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
