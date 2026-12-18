@@ -7,6 +7,7 @@
     "test": "vitest run src/test && node --test tests/webhook.test.js"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.2",
@@ -15,6 +16,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "supabase": "^2.122.1",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
