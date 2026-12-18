@@ -37,3 +37,11 @@
 | 3 | Sponsor Identification | Announces `Sponsored` label and call-to-action link clearly | Pass |
 | 4 | Property Card Facts | Reads price, title, address, and specs without duplicate/raw HTML noise | Pass |
 | 5 | Save Favorite Toggle | Announces toggle state change (`pressed` / not pressed) via `aria-pressed` | Pass |
+
+## 5. Capstone Sign-Off Verification
+| Check | Target / Command | Status |
+| :--- | :--- | :--- |
+| Green CI Pipeline | PR `#42` (or follow-up PR) `build-and-audit` check | Pending screenshot |
+| Security Hardening | `docker exec real_estate_api_prod whoami` -> `node` | Pending verification |
+| Operations Runbook | `RUNBOOK.md` in repo root with backup/restore & rollback | Pending commit check |
+| Live Staging URL | Vercel `77avXjmTR` / VM `<SERVER_IP>` (0 console errors) | Verified on Vercel |
