@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Ad Blocker &amp; Replacer</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1 class="title">Ad Blocker &amp; Replacer</h1>
+      <p class="subtitle">Replace blocked ad slots with custom content</p>
+    </header>
+    <form id="settingsForm" class="form" novalidate>
+      <fieldset class="field-group">
+        <legend class="label">Replacement Mode</legend>
+        <div class="mode-switch">
+          <label class="mode-option"><input type="radio" name="mode" value="text" checked /><span>Text Card</span></label>
+          <label class="mode-option"><input type="radio" name="mode" value="image" /><span>Image</span></label>
+        </div>
+      </fieldset>
+      <div class="field-group">
+        <label id="textInputLabel" class="label" for="replacementText">Replacement Message</label>
+        <input id="replacementText" class="input" type="text" placeholder="Ad blocked · Replaced with custom content" />
+      </div>
+      <div id="imageUrlGroup" class="field-group hidden">
+        <label class="label" for="replacementImageUrl">Image URL or Asset Path</label>
+        <input id="replacementImageUrl" class="input" type="text" placeholder="https://example.com/banner.png or assets/banner.png" />
+        <p class="hint">Use an <code>https://</code> URL or a local file like <code>assets/banner.png</code>.</p>
+      </div>
+      <div class="field-group">
+        <label class="label" for="replacementLinkUrl">Click-Through URL (Optional)</label>
+        <input id="replacementLinkUrl" class="input" type="url" placeholder="https://example.com" />
+      </div>
+      <div id="statusBanner" class="status hidden" role="status" aria-live="polite"></div>
+      <div class="actions">
+        <button id="resetBtn" type="button" class="btn btn-secondary">Reset</button>
+        <button type="submit" class="btn btn-primary">Save &amp; Apply</button>
+      </div>
+    </form>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
