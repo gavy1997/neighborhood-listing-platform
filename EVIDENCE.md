@@ -45,3 +45,18 @@
 | Security Hardening | `docker exec real_estate_api_prod whoami` -> `node` | Pending verification |
 | Operations Runbook | `RUNBOOK.md` in repo root with backup/restore & rollback | Pending commit check |
 | Live Staging URL | Vercel `77avXjmTR` / VM `<SERVER_IP>` (0 console errors) | Verified on Vercel |
+
+
+## PR #46 — CI Build-and-Audit, Playwright + axe-core, and Docker Context Fix
+
+- **Repository:** `gavy1997/neighborhood-listing-platform` (Team A — Aster)
+- **Branch / PR:** `chore/ci-a11y-runbook` → `main` (PR #46)
+- **Merge Commit:** `618f41a` (includes Docker build fix `a3bd35c`)[cite: 12, 13]
+- **Key Changes:**
+  - Added Playwright + `axe-core` accessibility setup (`client/tests/a11y.spec.ts` and `client/package.json` updates)[cite: 11]
+  - Updated `.github/workflows/ci.yml` (`build-and-audit`)[cite: 11]
+  - Aligned `docker-compose.prod.yml` build context and `client/Dockerfile` `COPY` paths (including `nginx.conf`) so `client/` and `shared/` resolve during production builds[cite: 10, 12]
+- **Pending Live Command Outputs (paste from Cloud Shell / Actions before final grading sign-off):**
+  - Post-merge `main` `build-and-audit` workflow run URL & status: `<paste link/status>`
+  - Staging `/health` response: `<paste response>`
+  - `docker exec real_estate_api_prod whoami`: `<paste output, expected node>`
