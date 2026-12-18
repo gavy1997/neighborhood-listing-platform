@@ -1,0 +1,27 @@
+[
+  {
+    "name": "search_properties",
+    "description": "Search published property listings using validated filter criteria. Never returns private owner records.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "neighborhood": { "type": "string" },
+        "maxPriceUsd": { "type": "number", "minimum": 0 },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 20 }
+      }
+    }
+  },
+  {
+    "name": "get_sponsor_context",
+    "description": "Fetch active local sponsors linked to a published property ID.",
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["propertyId"],
+      "properties": {
+        "propertyId": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+]
