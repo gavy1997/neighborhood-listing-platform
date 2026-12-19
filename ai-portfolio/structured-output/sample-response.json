@@ -1,0 +1,14 @@
+{
+  "property": {
+    "id": "prop_104",
+    "title": "Sunlit Duplex Near Transit Corridor",
+    "neighborhood": "Boyle Heights",
+    "priceUsd": 785000,
+    "status": "published",
+    "sponsorIds": ["sp_12", "sp_19"]
+  },
+  "sponsors": [
+    { "id": "sp_12", "name": "Eastside Credit Union", "category": "lender", "active": true },
+    { "id": "sp_19", "name": "Corner Bakery Collective", "category": "local_business", "active": true }
+  ]
+}
