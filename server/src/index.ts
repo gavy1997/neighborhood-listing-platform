@@ -33,6 +33,10 @@ app.use(
 // 3. Body size limit
 app.use(express.json({ limit: '10kb' }));
 
+app.get('/health', (_req: Request, res: Response) => {
+  res.json({ status: 'healthy' });
+});
+
 // Tiered rate limiters (milliseconds)
 const publicApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
